@@ -102,7 +102,12 @@ export function normalizeWorkMode(text: string): string {
     .replace(UNAVAILABLE_MODES, "not $1");
 }
 
+const REMOTE_WEEKDAY = /\b(?:remote|work(?:ing)?[- ]from[- ]home|wfh)\s+(?:on\s+)?(?:mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?)\b|\b(?:mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?)\s+(?:remote|wfh)\b/gi;
+
 export function readWorkMode(modeText: string, fallbackOnsite: boolean, onsite = /\b(?:on-?site|in[- ]office|in person)\b/i): PeonMode | undefined {
+  // "hybrid in Brooklyn, remote on Fridays" states a hybrid role with a remote day, not a
+  // remote role: a weekday-qualified remote mention does not override a stated hybrid/onsite.
+  if (/\bhybrid\b/i.test(modeText) || onsite.test(modeText)) modeText = modeText.replace(REMOTE_WEEKDAY, " ");
   if (/\bremote\b/i.test(modeText)) return "remote";
   if (/\bhybrid\b/i.test(modeText)) return "hybrid";
   if (onsite.test(modeText)) return "onsite";
