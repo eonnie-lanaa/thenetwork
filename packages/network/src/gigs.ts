@@ -332,8 +332,14 @@ export function parseGigPosting(body: string): GigPostingDraft {
   const roleText = roles.replace(GIG_SLOTS, hit => hit.replace(/handymen$/i, "handyman").replace(/waitresses$/i, "waitress").replace(/(?<!s)s$/i, ""));
   const primary = GIG_WAITER.test(roleText) ? REQUESTED_GIG_ROLE.exec(roleText) : undefined;
   const named = primary?.[1];
+  const wantedHint = (rx: RegExp) => [...roleText.matchAll(new RegExp(rx.source, "gi"))].some(hit => {
+    const before = roleText.slice(0, hit.index);
+    const after = roleText.slice(hit.index + hit[0].length);
+    return !/\b(?:no need for|no|not|never|without|don'?t need|do not need|doesn'?t need|does not need)(?:\s+(?:a|an|any))?\s*$/i.test(before)
+      && !/^\s+(?:not|isn'?t|is not)\s+(?:needed|required|wanted)\b/i.test(after);
+  });
   const category = (named && CATEGORY_HINTS.find(([rx]) => rx.test(named)))
-    || CATEGORY_HINTS.find(([rx]) => rx.test(roleText));
+    || CATEGORY_HINTS.find(([rx]) => wantedHint(rx));
   if (category) d.category = category[1];
   let refusedRemote = false;
   let refusedOnsite = false;
