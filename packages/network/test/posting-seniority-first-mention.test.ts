@@ -1,0 +1,16 @@
+import { expect, test } from "vitest";
+import { parsePosting } from "../src/jobs.ts";
+
+test("the first stated level is the posting seniority, not a later lower mention", () => {
+  expect(parsePosting("We're hiring a senior data analyst to mentor junior analysts, $90k-$120k, remote").seniority).toBe(3);
+  expect(parsePosting("We're hiring a principal engineer to lead a team, $180k-$220k, remote").seniority).toBe(5);
+  expect(parsePosting("We're hiring a staff data analyst, $90k-$120k, remote, junior candidates welcome").seniority).toBe(4);
+});
+
+test("existing seniority readings are unchanged", () => {
+  expect(parsePosting("We're hiring a junior data analyst, $90k-$120k, remote, senior team").seniority).toBe(1);
+  expect(parsePosting("We're hiring a data analyst, $90k-$120k, remote, senior role").seniority).toBe(3);
+  expect(parsePosting("We're hiring a mid-level data analyst, $90k-$120k, remote").seniority).toBe(2);
+  expect(parsePosting("We're hiring a data analyst, $90k-$120k, remote, senior role, level 4").seniority).toBe(4);
+  expect(parsePosting("We're hiring a data analyst, $90k-$120k, remote").seniority).toBeUndefined();
+});

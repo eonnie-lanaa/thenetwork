@@ -295,7 +295,13 @@ export function parsePosting(body: string): PostingDraft {
     d.payMax = undefined;
   }
   const levelText = roleText.replace(AREA_TEXT, " ");
-  for (const [re, n] of SENIORITY) if (re.test(levelText)) { d.seniority = n; break; }
+  // The first stated level is the role's; a later mention ("mentor junior
+  // analysts", "lead a team") describes other people, not this posting.
+  let levelAt = Infinity;
+  for (const [re, n] of SENIORITY) {
+    const at = levelText.search(re);
+    if (at >= 0 && at < levelAt) { levelAt = at; d.seniority = n; }
+  }
   const lvl = /\blevel\s*([1-5])\b/i.exec(levelText);
   if (lvl) d.seniority = Number(lvl[1]);
   // A refusal ("no sponsorship available") is read before an offer ("sponsorship available").
