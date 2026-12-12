@@ -321,7 +321,8 @@ export function parsePosting(body: string): PostingDraft {
     .replace(/\b(?:(?:eastern|central|mountain|pacific)[ -]+(?:european|african|australian|asian)|(?:european|african|australian|asian)[ -]+(?:eastern|central|mountain|pacific))\b/gi, " ")
     .replace(/\b(?:utc|gmt)\s*[+−-]\s*(\d+(?:[:.]\d+)?)/gi, (_, offset: string) => /^00?(?::?00)?$/.test(offset) ? "UTC" : " ");
   const abbreviation = /(?:^(?:yes[, ]+)?|\b(?:remote|hybrid)[,;( ]+|\b(?:hours?(?: in| are| is)?|time ?zone(?: is| are)?):? |\b\d{1,2}(?::\d\d(?: ?[ap]m)?| ?[ap]m) )(ET|CT|MT|PT)(?=$|[,.);])|\b(ET|CT|MT|PT) (?:working )?hours?\b/i.exec(zoneText);
-  const bareZone = abbreviation?.[1] ?? abbreviation?.[2];
+  const bareRaw = abbreviation?.[1] ?? abbreviation?.[2];
+  const bareZone = bareRaw?.toUpperCase();
   const zones: [RegExp, string][] = [
     [/\b(?:america\/new_york|eastern(?:\s+time)?|est|edt|us[- ]?et)\b/i, "America/New_York"],
     [/\b(?:america\/chicago|central(?:\s+time)?|cst|cdt|us[- ]?ct)\b/i, "America/Chicago"],
@@ -329,7 +330,7 @@ export function parsePosting(body: string): PostingDraft {
     [/\b(?:america\/los_angeles|pacific(?:\s+time)?|pst|pdt|us[- ]?pt)\b/i, "America/Los_Angeles"],
     [/\b(?:utc|gmt)\b/i, "UTC"],
   ];
-  const bareAt = abbreviation && bareZone ? zoneText.indexOf(bareZone, abbreviation.index) : -1;
+  const bareAt = abbreviation && bareZone ? zoneText.indexOf(bareRaw!, abbreviation.index) : -1;
   const statedZone = zones
     .map(([rx, zone]) => ({ zone, at: rx.exec(zoneText)?.index ?? -1 }))
     .concat(bareZone && bareAt >= 0 ? [{ zone: zones["ET CT MT PT".split(" ").indexOf(bareZone)]![1], at: bareAt }] : [])
