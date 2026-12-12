@@ -310,8 +310,9 @@ export function parsePosting(body: string): PostingDraft {
   const lvl = /\blevel\s*([1-5])\b/i.exec(levelText);
   if (lvl) d.seniority = Number(lvl[1]);
   // A refusal ("no sponsorship available") is read before an offer ("sponsorship available").
-  if (t.search(NO_SPONSORSHIP) >= 0) d.sponsors = false;
-  else if (SPONSORSHIP_OFFER.test(t)) d.sponsors = true;
+  const sponsorText = t.replace(/\b(?:no (?:visa )?sponsorship(?: available)?|(?:visa )?sponsorship (?:is )?(?:not|no longer) (?:available|provided|offered)) for (?!(?:this|the) (?:role|position|job|posting)\b)[^,.;]+/gi, " ");
+  if (sponsorText.search(NO_SPONSORSHIP) >= 0) d.sponsors = false;
+  else if (SPONSORSHIP_OFFER.test(sponsorText)) d.sponsors = true;
   const typeText = roleText.replace(/\b(?:no|not|never|non)[- ]+(?:a )?(?:full|part)[- ]?time\b/gi, " ");
   if (/\bfull[- ]?time\b/i.test(typeText)) d.jobType = "full_time";
   else if (/\bpart[- ]?time\b/i.test(typeText)) d.jobType = "part_time";
