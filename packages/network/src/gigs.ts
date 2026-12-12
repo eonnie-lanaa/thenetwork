@@ -240,6 +240,8 @@ const GIG_BAD_RATE_PREFIX = /(?:[.+/−–—-]|\d[:,]|\d\s+|(?:^|\dk?|[,;:])\s*
 const GIG_RATE_LEAD = /\b(hourly|daily|fixed|flat)\s+rate\b(?:\s+(?:(?:is\s+)?(?:around|about)|starts?\s+at|starting\s+at|from|is|of))?\s*:?\s*$/i;
 
 function parseRateCents(text: string): { unit: GigRateUnitSlug; minCents: number; maxCents: number } | { conflict: true } | undefined {
+  text = text.replace(/\$\s*[\d,.]+k?\s+(?:bonus|tip)\b/gi, " ")
+    .replace(/\b(?:materials?|supplies|expenses?|parking|tolls?|tip)(?:\s+(?:budget|costs?))?\s*(?:is|:|=)?\s*\$\s*[\d,.]+k?/gi, " ");
   const usd = /(?:\busd\s*\$?\s*\d|\dk?\s+usd\b)/i.test(text);
   if (usd) {
     text = text.replace(/\busd\s*\$?\s*(?=\d)/gi, "$$")
