@@ -379,7 +379,13 @@ export function parseGigPosting(body: string): GigPostingDraft {
 
   const skills: string[] = [];
   for (const [rx, sk] of SKILL_HINTS) {
-    if (rx.test(roleText) && !skills.includes(sk)) skills.push(sk);
+    const wanted = [...roleText.matchAll(new RegExp(rx.source, "gi"))].some(hit => {
+      const before = roleText.slice(0, hit.index);
+      const after = roleText.slice(hit.index + hit[0].length);
+      return !/\b(?:no|not|never|without|don'?t need|do not need)(?:\s+(?:a|an|any))?\s*$/i.test(before)
+        && !/^\s+(?:not|isn'?t|is not)\s+(?:needed|required|wanted)\b/i.test(after);
+    });
+    if (wanted && !skills.includes(sk)) skills.push(sk);
   }
   if (skills.length) d.skills = skills;
 
