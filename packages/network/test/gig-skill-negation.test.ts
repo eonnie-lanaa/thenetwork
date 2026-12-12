@@ -5,6 +5,9 @@ test("a negated gig skill is not saved as a wanted skill", () => {
   expect(parseGigPosting("need a mover in Brooklyn, no bartending, $50/hr").skills ?? []).toEqual([]);
   expect(parseGigPosting("need a photographer in Brooklyn, no video, $50/hr").skills).toEqual(["photography"]);
   expect(parseGigPosting("need a mover in Brooklyn, bartending not needed, $50/hr").skills ?? []).toEqual([]);
+  expect(parseGigPosting("need a photographer in Brooklyn, no need for video, $50/hr").skills).toEqual(["photography"]);
+  expect(parseGigPosting("need a photographer in Brooklyn, doesn't need video, $50/hr").skills).toEqual(["photography"]);
+  expect(parseGigPosting("need a photographer in Brooklyn, don’t need video, $50/hr").skills).toEqual(["photography"]);
 });
 
 test("a stated gig skill is unchanged", () => {
